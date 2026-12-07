@@ -1,0 +1,4 @@
+interface:
+  display_name: "CMS MCP Operations"
+  short_description: "Manage authorized CMS sites, templates, and content"
+  default_prompt: "Use $cms-mcp-operations to update a CMS site, create or revise a template, or publish content."
