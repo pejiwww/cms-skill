@@ -2,6 +2,14 @@
 
 模板工具需 `design-my`。先按项目模板指南确定目标和审批要求。项目已固定模板时沿用指定 ID，否则用 `templates_list` 定位，活动模板见 `site_get` 返回的 `site.activeTemplateId`。
 
+## 模板备份与恢复
+
+- **创建**（write）目标已知时只调用一次 `template_backup`，传 `siteId`、活动模板的 `templateId` 和 `idempotencyKey`。服务器保存已发布文件、当前展示设置及引用素材，排除未发布文件和站点页脚字段。直接报告返回的 `backupId`、名称、版本、创建时间和剩余名额。工具缺失时说明缺口，禁止用复制模板、下载文件或先发布工作副本代替备份。
+- **查询**（read）用 `template_backups_list` 只传 `siteId`。按返回的 `result.items` 从新到旧列出 `createdAt`（注明时区）、`name`、`templateId`、`revision` 和 `backupId`。备份用量看 `total`、`limit`、`remainingSlots`，与 `templates_list` 返回的套餐每站模板额度独立。满额时列出备份供用户选择，不自动删除。
+- **删除**（write）或**恢复**（publish）只处理用户明确指定的本站备份。按日期或名称选择时先查列表，按用户时区匹配，无法唯一确定时先确认。两项均传 `siteId`、`backupId` 和 `idempotencyKey`。
+  - `template_backup_delete` 仅删除指定备份。检查 `deleted` 和 `cleanup.warning`，如有文件清理异常须告知用户。回查列表确认该 ID 已移除。
+  - `template_backup_restore` 要求来源模板当前已启用。另传 `template_files` 返回的当前工作 `revision`，不要传备份版本。仅在明确获准丢弃未发布修改时传 `discardWork: true`。恢复立即生效，核对返回的新版本与公开页面。
+
 ## 选择工作副本
 
 - 修改已有模板直接用 `template_files` 取入口、文件和当前 `revision`。
@@ -21,6 +29,6 @@
 
 1. `template_preview`（`write`）构建当前版本。在无后台会话的浏览器中打开 `previewUrl`，仅覆盖默认语言首页。`previewPath` 是后台路径。构建失败先修复，签名过期可重试原请求。若 MCP 返回 410，重读并核对工作版本，用当前 `revision` 和新幂等键重新构建。
 2. 仅预览到此停止。保存非活动模板用 `template_save`（`write`），不会自动启用。发布活动模板用 `template_publish`（`publish`）。
-3. 启用或恢复已保存模板用 `template_switch`（`publish`）。先核对主题配置、字典和模块快照。切换不会回滚内容。有未保存工作时先停止切换，只有获准丢弃时才传 `discardWork: true`。`template_delete`（`write`）仅可删除非活动模板。
+3. 切换到已保存模板用 `template_switch`（`publish`）。先核对主题配置、字典和模块快照。切换不会回滚内容。有未保存工作时先停止切换，只有获准丢弃时才传 `discardWork: true`。`template_delete`（`write`）仅可删除非活动模板。
 
 视觉改动检查桌面和移动端布局、图片、导航、按钮及相关语言，保留脱敏截图。区分构建成功、预览可访问和公开页面已生效。

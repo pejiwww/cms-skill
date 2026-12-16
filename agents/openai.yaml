@@ -1,4 +1,4 @@
 interface:
   display_name: "CMS MCP 建站与发布"
-  short_description: "通过 CMS MCP 管理站点、域名、多语言内容和模板发布"
+  short_description: "通过 CMS MCP 管理站点、域名、多语言内容、模板发布及备份恢复"
   default_prompt: "使用 $cms-mcp-operations 检查目标站点的语言、域名和首页轮播，列出当前状态。"
