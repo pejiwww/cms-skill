@@ -20,7 +20,16 @@
 | 资料与品牌 `site-overview` | `site_update` 改名称、简介和联系方式，`site_theme_update` 改 Logo、品牌色、字体和页脚。用 `patch` 只传变化字段。 |
 | 导航 `setting-nav` | 从 `navigation_list` 取原值。`navigation_create`、`navigation_update` 提交完整 `item`。翻译标签改 `languageCode` 和 `label`，保留链接、层级、位置、排序和启用状态。删除用 `navigation_delete`。 |
 | 模块 `design-modules` | `modules_list` 找到已有模块，`modules_update` 改顺序、可见性或绑定。 |
-| 可编辑主题文案 `setting-ui-text` | `dictionary_get` 查已有键，`dictionary_update` 写指定语种。翻译单键时给 `dictionary_translate` 传 `entryKey`，返回的 `taskId` 用 `ai_task_get` 查询。 |
+| 站点文案 `setting-ui-text` | 用 `dictionary_get` 查标准 Key 和各语言值，用 `dictionary_update` 保存原文和译文。 |
+
+### 站点文案与翻译
+
+1. 先查站点默认语言和本次要维护的语言。所有模板共用一份字典，各自只取需要的 Key。只改已授权的字段，保留其他语言和人工译文。
+2. 多语言任务中，由当前助手根据最终原文完成翻译，把同一 Key 的原文和译文一起写入 `entries`。例如默认语言为中文时，字段可写为 `{"home.hero.buttonLabel":{"zh-CN":"预约演示","en":"Book a demo"}}`。仅补译时只传目标语言。省略表示不改文字，空字符串表示清空。
+3. 原文改动后，未提交的译文会标为过期。已核对且仍适用的译文即使文字没变，也应一并提交。明确提交非空译文即确认该译文，可单独重提交以清除过期标记。勿原样回传未经核对的整行。保存不启动 CMS 翻译、不扣翻译点数。用 `dictionary_get` 回读 `values[语言].value` 和 `stale`。
+4. 只有明确要用 CMS 翻译时才调用 `dictionary_translate`，每次必传一个 `entryKey`。有 `taskId` 时用 `ai_task_get` 查询。已自行翻译的字段无需重复发起任务。
+
+文章、产品和单页的原文与译文按[内容与发布](content.md)分别保存。
 
 ### 轮播（`publish` + `setting-banner`）
 
